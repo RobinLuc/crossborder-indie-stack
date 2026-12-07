@@ -3,6 +3,7 @@
 > 一份给「想把产品卖到海外、用海外 AI 工具和海外收款通道」的中国独立开发者和小团队的地图。
 > 不讲绕过与代持，只讲一条**能被风控、银行、税务局同时接受**的最小可行路径。
 
+[![repo](https://img.shields.io/badge/github-RobinLuc%2Fcrossborder--indie--stack-black.svg)](https://github.com/RobinLuc/crossborder-indie-stack)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 ![docs](https://img.shields.io/badge/docs-中文-blue)
 ![updated](https://img.shields.io/badge/updated-2026--12-lightgrey)
