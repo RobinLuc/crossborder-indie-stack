@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从一台 Mac 到一张美国银行卡 · 跨境独立开发者的可信度栈</title>
+<style>
+  :root{
+    --bg:#0a0a0b; --fg:#f2f2ef; --dim:#8a8a85; --line:#25252a;
+    --accent:#d8ff4a; --warn:#ff6b57; --card:#131316;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{
+    position:absolute; inset:0; display:none;
+    padding:7vh 8vw; flex-direction:column; justify-content:center;
+    animation:fade .38s ease;
+  }
+  .slide.on{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .kicker{font-size:.78rem;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin-bottom:1.6rem}
+  h1{font-size:clamp(2rem,4.4vw,4rem);line-height:1.15;font-weight:700;letter-spacing:-.02em}
+  h2{font-size:clamp(1.3rem,2.3vw,2.1rem);line-height:1.35;font-weight:650;margin-bottom:2rem;letter-spacing:-.01em}
+  h3{font-size:.95rem;font-weight:600;color:var(--dim);letter-spacing:.06em;margin-bottom:.7rem}
+  p{font-size:clamp(.95rem,1.25vw,1.18rem);line-height:1.85;color:#d6d6d0}
+  .lead{font-size:clamp(1.1rem,1.7vw,1.55rem);color:#e8e8e2;line-height:1.7}
+  .accent{color:var(--accent)}
+  .warn{color:var(--warn)}
+  .dim{color:var(--dim)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  /* 封面 */
+  .cover h1{max-width:16em}
+  .cover .sub{margin-top:1.8rem;font-size:clamp(.95rem,1.4vw,1.25rem);color:var(--dim);line-height:1.9}
+  .cover .tag{display:inline-block;margin-top:2.6rem;padding:.45rem 1rem;border:1px solid var(--line);border-radius:999px;font-size:.8rem;color:var(--dim)}
+
+  /* 时间线 */
+  .timeline{display:grid;gap:.9rem;margin-top:.5rem;font-family:ui-monospace,Menlo,monospace}
+  .row{display:grid;grid-template-columns:4.5rem 1fr;align-items:baseline;gap:1.4rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:clamp(.9rem,1.2vw,1.08rem)}
+  .row .d{color:var(--dim);font-size:.85em}
+  .row.hot .d{color:var(--warn)}
+  .row.hot{color:var(--warn)}
+
+  /* 层栈 */
+  .stack{display:grid;gap:.55rem;margin-top:1rem}
+  .layer{
+    display:grid;grid-template-columns:2.2rem 5rem 1fr;align-items:center;gap:1.2rem;
+    background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.85rem 1.2rem;
+    font-size:clamp(.85rem,1.1vw,1rem);
+  }
+  .layer .n{color:var(--accent);font-family:ui-monospace,Menlo,monospace;font-size:.85em}
+  .layer .name{font-weight:650}
+  .layer .desc{color:var(--dim);font-size:.92em}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:clamp(.8rem,1.05vw,.98rem)}
+  th,td{text-align:left;padding:.72rem .9rem;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+  th{color:var(--dim);font-weight:500;font-size:.82em;letter-spacing:.08em;text-transform:uppercase}
+  td:first-child{white-space:nowrap;color:#e8e8e2}
+  tr:last-child td{border-bottom:none}
+  .ok{color:var(--accent)}
+  .no{color:var(--warn)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;margin-top:1rem}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem 1.6rem}
+  .box h4{font-size:.86rem;letter-spacing:.1em;color:var(--dim);margin-bottom:1rem;font-weight:600}
+  .box ul{list-style:none;display:grid;gap:.72rem}
+  .box li{font-size:clamp(.85rem,1.08vw,1rem);line-height:1.65;padding-left:1.2rem;position:relative;color:#d6d6d0}
+  .box li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--line)}
+  .box.good li::before{background:var(--accent)}
+  .box.bad li::before{background:var(--warn)}
+
+  .big-quote{font-size:clamp(1.4rem,2.9vw,2.6rem);line-height:1.55;font-weight:650;max-width:20em;letter-spacing:-.015em}
+  .big-quote em{font-style:normal;color:var(--accent)}
+
+  .route{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:1.2rem}
+  .rcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem}
+  .rcard .tag{font-family:ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--accent);letter-spacing:.06em}
+  .rcard h4{font-size:1.05rem;margin:.6rem 0 .9rem;font-weight:650}
+  .rcard ul{list-style:none;display:grid;gap:.5rem}
+  .rcard li{font-size:.88rem;color:var(--dim);line-height:1.6;padding-left:.9rem;position:relative}
+  .rcard li::before{content:"—";position:absolute;left:0;color:var(--line)}
+  .rcard .cost{margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line);font-size:.82rem;color:#d6d6d0}
+
+  /* 底部状态栏 */
+  .bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:1.1rem 8vw;font-size:.72rem;color:var(--dim);letter-spacing:.1em;pointer-events:none}
+  .dots{display:flex;gap:.34rem}
+  .dot{width:5px;height:5px;border-radius:50%;background:#33333a;transition:.2s}
+  .dot.on{background:var(--accent);width:16px;border-radius:3px}
+  .nav{position:fixed;bottom:3.2rem;right:8vw;display:flex;gap:.6rem;z-index:9}
+  .nav button{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:.4rem .8rem;cursor:pointer;font-size:.85rem;transition:.2s}
+  .nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .foot{margin-top:2.4rem;font-size:.78rem;color:#4a4a50;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide on cover">
+    <div class="kicker">线下分享 · 2026</div>
+    <h1>从一台 Mac<br>到一张<span class="accent">美国银行卡</span></h1>
+    <p class="sub">跨境独立开发者的可信度栈<br>出口 · 身份 · 主体 · 税号 · 通道 · 银行</p>
+    <div class="tag">讲的不是怎么不被封，而是为什么你会被封</div>
+    <div class="foot">github.com/&lt;your-handle&gt;/crossborder-indie-stack</div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">一切都很顺利，直到第 14 天</div>
+    <div class="timeline">
+      <div class="row"><span class="d">D1</span><span>注册成功，产品写得很爽</span></div>
+      <div class="row"><span class="d">D14</span><span>付款失败 —— 卡被拒</span></div>
+      <div class="row hot"><span class="d">D17</span><span>账号停用 —— "违反服务条款"</span></div>
+      <div class="row hot"><span class="d">D21</span><span>Stripe 冻结 —— 无法退款给客户</span></div>
+      <div class="row hot"><span class="d">D30</span><span>钱还在通道里，客户在等退款</span></div>
+    </div>
+    <p class="lead" style="margin-top:2.4rem">三件事发生在三个不同系统里，<span class="accent">根因只有一个</span>：每一层都只看到了矛盾。</p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">命题</div>
+    <div class="big-quote">风控不是在判断你<em>好不好</em>，<br>是在判断你<em>是不是同一个人</em>。</div>
+    <p class="lead" style="margin-top:2.4rem;max-width:34em">所以你今天要搭的不是防封技巧，<br>是一条能从设备一路自证到银行的链条。</p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">六层可信度栈</div>
+    <h2>每一层的唯一 KPI：让下一层能对上上一层</h2>
+    <div class="stack">
+      <div class="layer"><span class="n">01</span><span class="name">出口</span><span class="desc">你从哪儿连出去 · IP 类型 / 地理位置 / 设备 / 时区</span></div>
+      <div class="layer"><span class="n">02</span><span class="name">身份</span><span class="desc">你是谁 · 账号 / 单人单号 / 实名信息</span></div>
+      <div class="layer"><span class="n">03</span><span class="name">主体</span><span class="desc">法律上谁在卖 · 个人 / 香港公司 / 美国 LLC</span></div>
+      <div class="layer"><span class="n">04</span><span class="name">税号</span><span class="desc">谁在交税 · EIN / ITIN / 中国税务居民</span></div>
+      <div class="layer"><span class="n">05</span><span class="name">通道</span><span class="desc">钱怎么进来 · Stripe / Paddle / Polar / Creem</span></div>
+      <div class="layer"><span class="n">06</span><span class="name">银行</span><span class="desc">钱怎么落地 · 港卡 / 美国商业银行 / 提现回国</span></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">断链的四种样子</div>
+    <table>
+      <tr><th>你做的事</th><th>风控看到的信号</th></tr>
+      <tr><td>注册地美国 · 付款卡中国 · IP 越南</td><td>身份与付款、地理三重不一致 → 高危</td></tr>
+      <tr><td>一个账号，五个人，三个城市</td><td>账号共享 / 转售特征 → 直接封</td></tr>
+      <tr><td>美国 LLC 收款，从不报税</td><td>空壳主体 → 冻结 + 关户</td></tr>
+      <tr><td>美元进美国账户，个人支付宝提现</td><td>资金链断裂 → 税务与外汇风险</td></tr>
+    </table>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">第 01 层 · 出口</div>
+    <h2>家宽是"让出口真实"，不是"让身份隐身"</h2>
+    <div class="two">
+      <div class="box good">
+        <h4>解决了</h4>
+        <ul>
+          <li>住宅 IP 类型，不属于被标记的机房段</li>
+          <li>地理位置与你的实际生活一致</li>
+          <li>出口长期稳定，不跳变</li>
+          <li>家庭/小团队共用一个真实网络，共享本身正常</li>
+        </ul>
+      </div>
+      <div class="box bad">
+        <h4>没解决</h4>
+        <ul>
+          <li>地区可用性判定（多数看注册地/付款地）</li>
+          <li>账号共享：五个人仍然在五个城市</li>
+          <li>内容与用途层面的违规判定</li>
+          <li>把家宽当免死金牌 —— 这条路上最贵的误解</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">第 02 层 · 身份</div>
+    <h2>注册信息 ⇄ 付款方式 ⇄ 登录环境 ⇄ 使用方式</h2>
+    <p class="lead">四项里任意两项矛盾 → 观察名单；三项矛盾 → 基本就封了。</p>
+    <div class="two" style="margin-top:2.2rem">
+      <div class="box bad">
+        <h4>六类真实死法</h4>
+        <ul>
+          <li>账号共享 / 多人异地</li>
+          <li>付款方式与注册信息不一致</li>
+          <li>批量注册、买号、代充</li>
+          <li>用量异常、内容违规、拒付</li>
+        </ul>
+      </div>
+      <div class="box good">
+        <h4>最小纪律</h4>
+        <ul>
+          <li>一号一人，实名真实</li>
+          <li>付款自洽：卡 / 账单地址 / 地区同源</li>
+          <li>资料与设备保持稳定，不频繁变更</li>
+          <li>留凭证：发票、付款记录、注册邮箱</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">第 02 层 · 团队正解</div>
+    <div class="big-quote">"一个号五个人用"不是省钱，<br>是在拿<em>停工风险</em>换几十美元的差价。</div>
+    <p class="lead" style="margin-top:2.6rem">官方 Team 席位 · API Key 按人签发 · 企业采购走对公<br><span class="dim">一次封号的时间成本，够买一到两年席位。</span></p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">第 03–04 层 · 主体与税号</div>
+    <h2>四个东西，别搞混</h2>
+    <table>
+      <tr><th>名称</th><th>是什么</th><th>谁发</th><th>什么时候需要</th></tr>
+      <tr><td>LLC</td><td>公司主体</td><td>州务卿</td><td>要以公司名义签约、开对公户</td></tr>
+      <tr><td>EIN</td><td>公司的税务身份证</td><td>IRS</td><td>开美国银行户、报税、接 Stripe</td></tr>
+      <tr><td>ITIN</td><td>个人报税识别号</td><td>IRS</td><td>你个人需要向 IRS 报税时</td></tr>
+      <tr><td>W-8BEN</td><td>声明"我不是美国纳税人"</td><td>你自己</td><td>收美元、避免被预扣 30%</td></tr>
+    </table>
+    <p class="lead dim" style="margin-top:2rem;font-size:1rem">只有一个主体需要税号；只有需要报税的人才需要 ITIN。</p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">三个被误解最多的点</div>
+    <div class="timeline">
+      <div class="row hot"><span class="d">✕</span><span>"有 ITIN 就能开美国银行账户" —— 不能。个人开户基本要 SSN，非居民能开的是<b>公司账户</b></span></div>
+      <div class="row hot"><span class="d">✕</span><span>"有 ITIN 就能办美国信用卡" —— 极难。市面"包开美卡"靠造假</span></div>
+      <div class="row hot"><span class="d">✕</span><span>"EIN 要先有 ITIN" —— 不需要。非居民用 Form SS-4 直接申请</span></div>
+    </div>
+    <p class="lead" style="margin-top:2.4rem"><span class="accent">ITIN ≠ 工作许可 ≠ 银行户 ≠ 信用卡。</span></p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">一年成本该怎么算</div>
+    <table>
+      <tr><th>项目</th><th>一次性</th><th>年度</th></tr>
+      <tr><td>Wyoming LLC 注册</td><td>$100–200</td><td>年报 $60 起</td></tr>
+      <tr><td>注册代理 + 美国地址</td><td>—</td><td>$150–450</td></tr>
+      <tr><td>EIN</td><td>$0 自办 / $100–300 代办</td><td>—</td></tr>
+      <tr><td>ITIN（W-7 + 护照核验）</td><td>$0–300</td><td>—</td></tr>
+      <tr><td>LLC 年度报税（含 5472）</td><td>—</td><td>$300–800</td></tr>
+      <tr><td>支付通道</td><td>—</td><td>流水 2.9%–6%</td></tr>
+    </table>
+    <p class="lead warn" style="margin-top:1.8rem;font-size:1rem">非居民 LLC 不报 5472：罚款 $25,000 起。这是漏掉最多次、代价最大的一条。</p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">第 05 层 · 通道</div>
+    <h2>MoR 还是自己当商户：谁是"法定卖家"</h2>
+    <table>
+      <tr><th>通道</th><th>费率</th><th>类型</th><th>适合</th></tr>
+      <tr><td>Stripe</td><td>2.9% + $0.30</td><td>你是商户</td><td>已有美国/香港主体</td></tr>
+      <tr><td>Stripe Managed Payments</td><td>处理费 +3.5%</td><td>MoR</td><td>已在用 Stripe</td></tr>
+      <tr><td>Paddle</td><td>5% + $0.50</td><td>MoR</td><td>全球 SaaS</td></tr>
+      <tr><td>Polar</td><td>5% + $0.50</td><td>MoR</td><td>开发者友好</td></tr>
+      <tr><td>Creem</td><td>3.9% + $0.40</td><td>MoR</td><td>单一价格</td></tr>
+    </table>
+    <p class="lead dim" style="margin-top:1.8rem;font-size:.95rem">Lemon Squeezy 已公告 2027-03-31 停止处理交易 —— 新项目不要上，已在用的要迁移。</p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">第 06 层 · 银行</div>
+    <h2>赴港开户是主流，美国个人信用卡是幻觉</h2>
+    <div class="two">
+      <div class="box good">
+        <h4>现实路径</h4>
+        <ul>
+          <li>香港个人账户：申请时本人必须在香港境内</li>
+          <li>汇丰 One 非 HKID：2026-01-01 起 TRB HKD 10,000，不足 HKD 100/月</li>
+          <li>美国企业账户（Mercury）：公司 + EIN + 护照，可全远程</li>
+          <li>美卡替代：企业账户 + 借记卡，绑定广告与订阅</li>
+        </ul>
+      </div>
+      <div class="box bad">
+        <h4>红线</h4>
+        <ul>
+          <li>买卖、租借账户（内地可能触及帮信罪）</li>
+          <li>代人收款、走账、拆分汇款</li>
+          <li>假地址、假账单开户 → 终身拉黑</li>
+          <li>"包过 KYC""无需 SSN 美卡" = 有人替你造假</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">三条路线图</div>
+    <h2>按你现在的流水选，不要提前背固定成本</h2>
+    <div class="route">
+      <div class="rcard">
+        <div class="tag">ROUTE A</div>
+        <h4>还没开始收钱<br>&lt; $2k / 月</h4>
+        <ul>
+          <li>MoR：Paddle / Polar / Creem</li>
+          <li>Payoneer / Wise 落地</li>
+          <li>零主体、零税号、零银行</li>
+          <li>只打理出口与账号</li>
+        </ul>
+        <div class="cost">年成本 ≈ <span class="accent">0</span>；费用 ≈ 流水 × 5%</div>
+      </div>
+      <div class="rcard">
+        <div class="tag">ROUTE B</div>
+        <h4>有稳定付费用户<br>$2k–10k / 月</h4>
+        <ul>
+          <li>Wyoming LLC + EIN</li>
+          <li>Mercury 企业账户</li>
+          <li>Stripe（美国主体）</li>
+          <li>需要时再办 ITIN</li>
+        </ul>
+        <div class="cost">年成本 <span class="accent">¥8,000–15,000</span></div>
+      </div>
+      <div class="rcard">
+        <div class="tag">ROUTE C</div>
+        <h4>团队 / 对公客户<br>&gt; $10k / 月</h4>
+        <ul>
+          <li>香港公司（或双层结构）</li>
+          <li>香港银行账户，赴港办理</li>
+          <li>Stripe 主 + MoR 备</li>
+          <li>可审计、可签合同</li>
+        </ul>
+        <div class="cost">年成本 <span class="accent">¥15,000–25,000</span> + 审计</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">收尾</div>
+    <div class="big-quote">这套体系能跑通的唯一原因，<br>是你<em>本来就符合条件</em>。</div>
+    <p class="lead" style="margin-top:2.6rem;max-width:34em">
+      所有技巧都只是让真实被看见，<br>而不是替代真实。<br><br>
+      <span class="dim">如果你发现自己在找"怎么让它看起来像"——那就是该停下来的信号。</span>
+    </p>
+  </section>
+
+  <section class="slide cover">
+    <div class="kicker">材料 · 全部开源</div>
+    <h1 style="font-size:clamp(1.6rem,3.2vw,2.8rem)">github.com/&lt;your-handle&gt;/<br><span class="accent">crossborder-indie-stack</span></h1>
+    <p class="sub" style="margin-top:2rem">
+      docs/ 六层拆解 · talk/ 本场逐页大纲<br>
+      templates/ 自查清单 + 年度成本表
+    </p>
+    <div class="tag" style="margin-top:2.4rem">提问 & 纠错：开 Issue，比私信有用</div>
+    <div class="foot">核对时间 2026-12 · 政策以官方页面为准 · 不构成法律或税务建议</div>
+  </section>
+
+</div>
+
+<div class="bar">
+  <span class="mono" id="pageno">01</span>
+  <div class="dots" id="dots"></div>
+</div>
+<div class="nav">
+  <button id="prev">←</button>
+  <button id="next">→</button>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const pageno = document.getElementById('pageno');
+  let i = 0;
+
+  slides.forEach((_, k) => {
+    const d = document.createElement('span');
+    d.className = 'dot' + (k === 0 ? ' on' : '');
+    dots.appendChild(d);
+  });
+
+  function render() {
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    pageno.textContent = String(i + 1).padStart(2, '0');
+    location.hash = 'p' + (i + 1);
+  }
+  function go(n) { i = Math.max(0, Math.min(slides.length - 1, n)); render(); }
+
+  document.getElementById('next').onclick = () => go(i + 1);
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+  });
+  let x0 = null;
+  document.addEventListener('touchstart', e => x0 = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  const h = parseInt((location.hash || '').replace('#p', ''), 10);
+  if (h > 0) i = Math.min(slides.length - 1, h - 1);
+  render();
+</script>
+</body>
+</html>
