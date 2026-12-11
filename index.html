@@ -67,6 +67,27 @@
   .repo{display:inline-block;margin-top:2rem;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:999px;font-size:.85rem;color:var(--dim);text-decoration:none}
   .repo:hover{border-color:var(--accent);color:var(--accent)}
 
+  /* 左侧浅目录 */
+  .toc{
+    position:fixed;left:2.8vw;top:50%;transform:translateY(-50%);z-index:8;
+    border-left:1px solid var(--line);padding-left:1.2rem;
+  }
+  .toc .cap{font-size:.66rem;letter-spacing:.24em;color:#3f3f46;margin-bottom:1.2rem}
+  .toc a{
+    display:flex;align-items:baseline;gap:.7rem;position:relative;
+    padding:.42rem 0;color:#55555c;text-decoration:none;font-size:.8rem;
+    transition:color .2s;cursor:pointer;white-space:nowrap;
+  }
+  .toc a .n{font-family:ui-monospace,Menlo,monospace;font-size:.68rem;opacity:.75}
+  .toc a:hover{color:#d6d6d0}
+  .toc a.on{color:var(--accent)}
+  .toc a.on::before{
+    content:"";position:absolute;left:calc(-1.2rem - 1px);top:.35rem;bottom:.35rem;
+    width:2px;background:var(--accent);border-radius:2px;
+  }
+  @media (min-width:1100px){ .slide{padding-left:17vw} }
+  @media (max-width:1100px){ .toc{display:none} }
+
   .bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:1.2rem 7vw;font-size:.72rem;color:var(--dim);letter-spacing:.12em;pointer-events:none}
   .dots{display:flex;gap:.4rem}
   .dot{width:6px;height:6px;border-radius:50%;background:#33333a;transition:.2s}
@@ -86,6 +107,7 @@
 </style>
 </head>
 <body>
+<nav class="toc" id="toc" aria-label="目录"></nav>
 
 <!-- 01 出口 · 账号 · 手机号 -->
 <section class="slide on">
@@ -245,7 +267,7 @@
 </section>
 
 <div class="bar">
-  <span class="mono" id="pageno">01 / 07</span>
+  <span class="mono" id="pageno">01 / 07 · 数字键 1–7 直达</span>
   <div class="dots" id="dots"></div>
 </div>
 <div class="nav">
@@ -259,6 +281,18 @@
   const pageno = document.getElementById('pageno');
   let i = 0;
 
+  const toc = document.getElementById('toc');
+  const titles = ['出口 · 账号 · 手机号','美卡与 U 卡','Claude 防封','税务规划','美国公司','跨境支付','关注 X'];
+  const cap = document.createElement('div');
+  cap.className = 'cap'; cap.textContent = '目录';
+  toc.appendChild(cap);
+  titles.forEach((t, k) => {
+    const a = document.createElement('a');
+    a.innerHTML = '<span class="n">' + String(k + 1).padStart(2,'0') + '</span><span>' + t + '</span>';
+    a.onclick = () => go(k);
+    toc.appendChild(a);
+  });
+
   slides.forEach((_, k) => {
     const d = document.createElement('span');
     d.className = 'dot' + (k === 0 ? ' on' : '');
@@ -268,7 +302,8 @@
   function render() {
     slides.forEach((s, k) => s.classList.toggle('on', k === i));
     [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
-    pageno.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    [...toc.querySelectorAll('a')].forEach((a, k) => a.classList.toggle('on', k === i));
+    pageno.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + ' · 数字键 1–7 直达';
     location.hash = 'p' + (i + 1);
   }
   function go(n) { i = Math.max(0, Math.min(slides.length - 1, n)); render(); }
@@ -278,6 +313,7 @@
   document.addEventListener('keydown', e => {
     if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
     if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (/^[1-9]$/.test(e.key)) { e.preventDefault(); go(parseInt(e.key, 10) - 1); }
     if (e.key === 'Home') go(0);
     if (e.key === 'End') go(slides.length - 1);
   });
