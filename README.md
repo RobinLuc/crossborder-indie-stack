@@ -10,6 +10,10 @@
 
 ---
 
+**线上版（可直接投屏 / 手机打开）：<https://robinluc.github.io/crossborder-indie-stack/>**
+
+---
+
 ## 一句话结论
 
 海外服务封你、银行拒你、支付通道冻结你，绝大多数时候不是因为你"技术不够牛"，而是因为**你在六个系统里留下了互相矛盾的记录**。
@@ -51,7 +55,7 @@
 | [`talk/outline.md`](talk/outline.md) | 45 分钟演讲结构 + 逐页要点 + QA 预案 | 要上台讲的人 |
 | [`templates/自查清单.md`](templates/自查清单.md) | 上线前逐项打勾 | 项目 launch 前 |
 | [`templates/年度成本表.md`](templates/年度成本表.md) | LLC / 税号 / 银行 / 通道真实年成本 | 做预算的人 |
-| [`site/index.html`](site/index.html) | 演讲封面 & 六层地图单页 | 投屏用 |
+| [`index.html`](index.html) | 16 页投屏稿（方向键翻页，末页是作者 X 名片） | 现场投屏 / 手机看 |
 
 ---
 
@@ -135,6 +139,12 @@ git clone <this-repo>
 - 只收**可核对**的信息：官方页面链接、费率页、表格编号
 - 不收：代办推荐、规避手段、"某某渠道"、私域引流
 - 每条新增事实请带 `> 核对时间：YYYY-MM`
+
+## 作者
+
+Robin Luo · X：[@thebinluc](https://x.com/thebinluc)
+
+跨境基建、独立开发、出海收款与踩坑记录都发在这里。
 
 ## License
 

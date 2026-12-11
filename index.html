@@ -98,6 +98,27 @@
   .nav button{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:.4rem .8rem;cursor:pointer;font-size:.85rem;transition:.2s}
   .nav button:hover{border-color:var(--accent);color:var(--accent)}
   .foot{margin-top:2.4rem;font-size:.78rem;color:#4a4a50;letter-spacing:.08em}
+
+  /* 尾页 · X 名片 */
+  .endgrid{display:grid;grid-template-columns:1fr auto;gap:min(6vw,5rem);align-items:center;width:100%}
+  .handle{
+    font-size:clamp(2.6rem,6.4vw,6rem);font-weight:750;letter-spacing:-.035em;line-height:1.05;
+    color:var(--accent);
+  }
+  .handle .at{color:var(--fg);opacity:.35;font-weight:400}
+  .qrcard{
+    background:#fff;border-radius:20px;padding:1.1rem 1.1rem .9rem;
+    width:min(26vw,320px);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+  .qrcard img{width:100%;display:block;border-radius:10px}
+  .qrlabel{color:#0a0a0b;text-align:center;font-size:.72rem;letter-spacing:.18em;margin-top:.65rem;font-weight:600}
+  .endcard .tag{display:inline-block;margin-top:2.2rem;padding:.5rem 1.05rem;border:1px solid var(--line);border-radius:999px;font-size:.8rem;color:var(--dim);text-decoration:none;transition:.2s}
+  .endcard .tag:hover{border-color:var(--accent);color:var(--accent)}
+  .endcard .handle a{color:inherit;text-decoration:none}
+  @media (max-width:900px){
+    .endgrid{grid-template-columns:1fr;gap:2rem}
+    .qrcard{width:min(52vw,240px)}
+  }
 </style>
 </head>
 <body>
@@ -108,7 +129,7 @@
     <h1>从一台 Mac<br>到一张<span class="accent">美国银行卡</span></h1>
     <p class="sub">跨境独立开发者的可信度栈<br>出口 · 身份 · 主体 · 税号 · 通道 · 银行</p>
     <div class="tag">讲的不是怎么不被封，而是为什么你会被封</div>
-    <div class="foot">github.com/RobinLuc/crossborder-indie-stack</div>
+    <div class="foot">github.com/RobinLuc/crossborder-indie-stack · @thebinluc</div>
   </section>
 
   <section class="slide">
@@ -335,14 +356,25 @@
     </p>
   </section>
 
-  <section class="slide cover">
-    <div class="kicker">材料 · 全部开源</div>
-    <h1 style="font-size:clamp(1.6rem,3.2vw,2.8rem)">github.com/RobinLuc/<br><span class="accent">crossborder-indie-stack</span></h1>
-    <p class="sub" style="margin-top:2rem">
-      docs/ 六层拆解 · talk/ 本场逐页大纲<br>
-      templates/ 自查清单 + 年度成本表
-    </p>
-    <div class="tag" style="margin-top:2.4rem">提问 & 纠错：开 Issue，比私信有用</div>
+  <section class="slide endcard">
+    <div class="endgrid">
+      <div>
+        <div class="kicker">找我不如找我写的东西 · 但也可以找我</div>
+        <div class="handle"><a href="https://x.com/thebinluc" target="_blank" rel="noopener"><span class="at">@</span>thebinluc</a></div>
+        <p class="sub" style="margin-top:1rem">x.com/thebinluc</p>
+        <p class="lead dim" style="margin-top:2.2rem;max-width:26em">
+          跨境基建、独立开发、出海收款与踩坑记录<br>
+          都发在这里，比这份 slides 更新得快。
+        </p>
+        <a class="tag" href="https://github.com/RobinLuc/crossborder-indie-stack" target="_blank" rel="noopener">
+          材料仓库 github.com/RobinLuc/crossborder-indie-stack
+        </a>
+      </div>
+      <div class="qrcard">
+        <img src="assets/x-qr.png" alt="扫码打开 @thebinluc 的 X 主页">
+        <div class="qrlabel">SCAN · @thebinluc</div>
+      </div>
+    </div>
     <div class="foot">核对时间 2026-12 · 政策以官方页面为准 · 不构成法律或税务建议</div>
   </section>
 
